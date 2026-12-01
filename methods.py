@@ -179,6 +179,14 @@ def phase_velocity(kx_vals, ky_vals, growth, frequency, altitude, save_path):
     plt.close(fig)
     print(f"Saved figure: {save_path}")
 
+# Fixed growth-rate axis top per altitude (km), so plots are comparable
+# across variants. Altitudes not listed here fall back to an auto-scaled axis.
+_SINGLE_K_YLIM = {
+    110: 16000.0,
+    104: 20000.0,
+}
+
+
 def single_k(kx_vals, ky_vals, growth, frequency, altitude, save_path, positive_only=False):
     """Growth rate Im(omega) vs k_x along the row with ky closest to 0.
 
@@ -207,6 +215,12 @@ def single_k(kx_vals, ky_vals, growth, frequency, altitude, save_path, positive_
     else:
         ax.plot(kx_vals, growth_slice, color="tab:blue", lw=1.5)
         ax.axhline(0.0, color="black", lw=0.8, ls="--")
+
+    ylim_top = _SINGLE_K_YLIM.get(round(altitude))
+    if ylim_top is not None:
+        ax.set_ylim(0.0 if positive_only else None, ylim_top)
+
+    ax.set_xlim(-100, 100)
 
     ax.set_xlabel(r"$k_x$ [m$^{-1}$]")
     ax.set_ylabel(r"Growth rate $\mathrm{Im}(\omega)$ [s$^{-1}$]")

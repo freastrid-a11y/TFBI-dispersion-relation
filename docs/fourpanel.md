@@ -24,7 +24,7 @@ The script makes **one figure per invocation** for a single altitude (`--alt`, d
 | `--alt {104, 110}` | `110` | Altitude (km) whose saved grids to plot. |
 | `--field {growth, frequency}` | `growth` | Plot $\mathrm{Im}(\omega)$ (growth) or $\mathrm{Re}(\omega)$ (frequency) of the dominant unstable mode. |
 | `--separate-scales` | off | Give each panel its own colour bar instead of one shared scale. |
-| `--save PATH` | `plots/four_panel_<alt>_growth.png`, or `plots/four_panel_<alt>_freq.png` for `--field frequency` | Output figure filename. |
+| `--save PATH` | `plots/fourpanel/four_panel_<alt>_growth.png`, or `plots/fourpanel/four_panel_<alt>_freq.png` for `--field frequency` | Output figure filename. |
 
 ---
 

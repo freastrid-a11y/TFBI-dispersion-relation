@@ -63,7 +63,8 @@ def main():
                     help="growth: Im(omega); frequency: Re(omega) of the dominant unstable mode")
     ap.add_argument("--separate-scales", action="store_true")
     ap.add_argument("--save", default=None,
-                    help="default: plots/four_panel_<alt>_growth.png (growth) or plots/four_panel_<alt>_freq.png (frequency)")
+                    help="default: plots/fourpanel/four_panel_<alt>_growth.png (growth) "
+                         "or plots/fourpanel/four_panel_<alt>_freq.png (frequency)")
     a = ap.parse_args()
 
     data = {s: load(os.path.join(HERE, "data", f"{a.alt}{s}.csv")) for _, _, s, _, _ in PANELS}
@@ -100,7 +101,8 @@ def main():
         fig.colorbar(mesh, ax=axes, shrink=0.8, pad=0.02, label=label)
     fig.suptitle(f"{'Real frequency' if freq else 'Growth rate'}, effective altitude {a.alt} km")
 
-    save = a.save or os.path.join(HERE, "plots", f"four_panel_{a.alt}{'_freq' if freq else '_growth'}.png")
+    save = a.save or os.path.join(HERE, "plots", "fourpanel", f"four_panel_{a.alt}{'_freq' if freq else '_growth'}.png")
+    os.makedirs(os.path.dirname(save), exist_ok=True)
     fig.savefig(save, dpi=200)
     print("saved", save)
 
