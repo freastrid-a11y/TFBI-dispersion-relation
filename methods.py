@@ -179,16 +179,31 @@ def phase_velocity(kx_vals, ky_vals, growth, frequency, altitude, save_path):
     plt.close(fig)
     print(f"Saved figure: {save_path}")
 
-def single_k(kx_vals, ky_vals, growth, frequency, altitude, save_path):
-    """Growth rate Im(omega) vs k_x along the row with ky closest to 0."""
+def single_k(kx_vals, ky_vals, growth, frequency, altitude, save_path, positive_only=False):
+    """Growth rate Im(omega) vs k_x along the row with ky closest to 0.
+
+    positive_only=True hides stable points (Im <= 0).
+    """
     ky_index = int(np.argmin(np.abs(ky_vals)))
     ky_value = ky_vals[ky_index]
-    growth_slice = np.ma.masked_invalid(growth[ky_index, :])
+    growth_slice = growth[ky_index, :].copy()
+
+    if positive_only:
+        growth_slice[growth_slice <= 0.0] = np.nan
+
+    growth_slice = np.ma.masked_invalid(growth_slice)
 
     fig, ax = plt.subplots(figsize=(8, 6))
 
     if growth_slice.count() == 0:
-        ax.text(0.5, 0.5, "No accepted roots found", ha="center", va="center", transform=ax.transAxes)
+        ax.text(
+            0.5,
+            0.5,
+            "No accepted unstable roots found" if positive_only else "No accepted roots found",
+            ha="center",
+            va="center",
+            transform=ax.transAxes,
+        )
     else:
         ax.plot(kx_vals, growth_slice, color="tab:blue", lw=1.5)
         ax.axhline(0.0, color="black", lw=0.8, ls="--")
