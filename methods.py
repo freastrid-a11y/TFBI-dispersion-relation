@@ -179,6 +179,28 @@ def phase_velocity(kx_vals, ky_vals, growth, frequency, altitude, save_path):
     plt.close(fig)
     print(f"Saved figure: {save_path}")
 
+def single_k(kx_vals, ky_vals, growth, frequency, altitude, save_path):
+    """Growth rate Im(omega) vs k_x along the row with ky closest to 0."""
+    ky_index = int(np.argmin(np.abs(ky_vals)))
+    ky_value = ky_vals[ky_index]
+    growth_slice = np.ma.masked_invalid(growth[ky_index, :])
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+
+    if growth_slice.count() == 0:
+        ax.text(0.5, 0.5, "No accepted roots found", ha="center", va="center", transform=ax.transAxes)
+    else:
+        ax.plot(kx_vals, growth_slice, color="tab:blue", lw=1.5)
+        ax.axhline(0.0, color="black", lw=0.8, ls="--")
+
+    ax.set_xlabel(r"$k_x$ [m$^{-1}$]")
+    ax.set_ylabel(r"Growth rate $\mathrm{Im}(\omega)$ [s$^{-1}$]")
+    ax.set_title(rf"Growth rate at $k_y={ky_value:g}$ m$^{{-1}}$ ({altitude:g} km)")
+    fig.tight_layout()
+    fig.savefig(save_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved figure: {save_path}")
+
 
 # Plot types you can choose with --method
 METHODS = {
@@ -186,4 +208,5 @@ METHODS = {
     "growth_contour": growth_contour,
     "growth_frequency_ratio": growth_frequency_ratio,
     "phase_velocity": phase_velocity,
+    "single_k": single_k,
 }

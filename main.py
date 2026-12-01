@@ -32,7 +32,8 @@ EQUATIONS = {
 
 
 def run(equation, method, save_path, run=5, kx_min=-100.0, kx_max=100.0,
-        ky_min=-100.0, ky_max=100.0, points=100, positive_only=False):
+        ky_min=-100.0, ky_max=100.0, points=100, ky_points=None,
+        positive_only=False):
     """
     Solve the grid for one equation and altitude, then plot it.
 
@@ -40,6 +41,8 @@ def run(equation, method, save_path, run=5, kx_min=-100.0, kx_max=100.0,
     method     name from methods.METHODS (the kind of plot)
     run        altitude index into alt_eff (4 = 110 km, 5 = 104 km)
     points     grid points along each axis
+    ky_points  grid points along ky only (defaults to points); e.g. 1 for
+               a single-ky cut such as the single_k method
     """
     dispersion = EQUATIONS[equation] if isinstance(equation, str) else equation
     method_fn = METHODS[method]
@@ -54,7 +57,7 @@ def run(equation, method, save_path, run=5, kx_min=-100.0, kx_max=100.0,
         kwargs["positive_only"] = True
 
     kx_vals = np.linspace(kx_min, kx_max, points)
-    ky_vals = np.linspace(ky_min, ky_max, points)
+    ky_vals = np.linspace(ky_min, ky_max, points if ky_points is None else ky_points)
 
     omega_grid = solve_grid(dispersion, kx_vals, ky_vals, run)
     growth, frequency = omega_grid.imag, omega_grid.real

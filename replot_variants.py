@@ -113,17 +113,25 @@ def _run_variant(variant, run, method, points, k_max):
     altitude = RUNS[run]
     os.makedirs(PLOTS_DIR, exist_ok=True)
 
+    if method == "single_k":
+        # 1-D cut along ky = 0: only one ky row needs solving, and the
+        # filename gets a suffix so the 2-D plots are not overwritten.
+        ky_kwargs = {"ky_min": 0.0, "ky_max": 0.0, "ky_points": 1}
+        filename = f"{altitude}{plot_suffix}_single_k.png"
+    else:
+        ky_kwargs = {"ky_min": -k_max, "ky_max": k_max}
+        filename = f"{altitude}{plot_suffix}.png"
+
     main.run(
         equation,
         method,
-        os.path.join(PLOTS_DIR, f"{altitude}{plot_suffix}.png"),
+        os.path.join(PLOTS_DIR, filename),
         run=run,
         kx_min=-k_max,
         kx_max=k_max,
-        ky_min=-k_max,
-        ky_max=k_max,
         points=points,
         positive_only=positive_only,
+        **ky_kwargs,
     )
 
 
