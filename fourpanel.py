@@ -12,6 +12,7 @@ Plots the growth rate Im(omega), or the frequency Re(omega) with
     python fourpanel.py --alt 104 --field frequency   # Re(omega) instead
     python fourpanel.py --alt 110 --separate-scales   # one colour bar per panel
     python fourpanel.py --alt 100 --fields 50 100 --solve   # other fields; solve missing grids
+    python fourpanel.py --alt 100 --fields 45 60 --kx-positive   # only k_x >= 0
 
 Reads the previously saved grids in data/. For the default fields
 (105 and 210 mV/m):
@@ -128,6 +129,9 @@ def main():
     ap.add_argument("--field", choices=["growth", "frequency"], default="growth",
                     help="growth: Im(omega); frequency: Re(omega) of the dominant unstable mode")
     ap.add_argument("--separate-scales", action="store_true")
+    ap.add_argument("--kx-positive", action="store_true",
+                    help="show only k_x >= 0 (gamma(-k) = gamma(k)), with the axes "
+                         "cropped to the region where any panel grows")
     ap.add_argument("--save", default=None,
                     help="default: plots/fourpanel/four_panel_<alt>_growth.png (growth) "
                          "or plots/fourpanel/four_panel_<alt>_freq.png (frequency); "
@@ -142,6 +146,24 @@ def main():
 
     data = {(m, c): load(csv_path(a.alt, m, c, a.fields)) for _, _, m, _, c in PANELS}
 
+    if a.kx_positive:
+        # The maps are symmetric, gamma(-k) = gamma(k), so the k_x >= 0 half
+        # holds all the information. Hide k_x < 0, then crop both axes (to
+        # the next multiple of 10 m^-1) around the region where any panel grows.
+        xmax = ymax = 0.0
+        for key, (kx, ky, g, f) in data.items():
+            neg = kx < 0
+            g, f = g.copy(), f.copy()
+            g[:, neg] = np.nan
+            f[:, neg] = np.nan
+            data[key] = (kx, ky, g, f)
+            iy, ix = np.nonzero(np.isfinite(g))
+            if len(ix):
+                xmax = max(xmax, kx[ix].max())
+                ymax = max(ymax, np.abs(ky[iy]).max())
+        xmax = min(10 * np.ceil(xmax / 10 + 0.05), max(kx.max() for kx, *_ in data.values()))
+        ymax = min(10 * np.ceil(ymax / 10 + 0.05), max(ky.max() for _, ky, *_ in data.values()))
+
     freq = a.field == "frequency"
     idx = 3 if freq else 2
     cmap = "RdBu_r" if freq else "viridis"
@@ -153,7 +175,11 @@ def main():
                  for s, d in data.items()}
     vmax = max(panel_max.values())
 
-    fig, axes = plt.subplots(2, 2, figsize=(10.5, 9.5), sharex=True, sharey=True, constrained_layout=True)
+    figsize = (10.5, 9.5)
+    if a.kx_positive:
+        # Panels are xmax wide and 2*ymax tall at equal aspect: size the figure to fit
+        figsize = (10.5, 1.6 + 2 * 4.0 * (2 * ymax) / xmax)
+    fig, axes = plt.subplots(2, 2, figsize=figsize, sharex=True, sharey=True, constrained_layout=True)
     mesh = None
     for r, c, m, terms, col in PANELS:
         s = (m, col)
@@ -171,11 +197,15 @@ def main():
             ax.set_xlabel(r"$k_x$ [m$^{-1}$]")
         if c == 0:
             ax.set_ylabel(r"$k_y$ [m$^{-1}$]")
+    if a.kx_positive:
+        axes[0, 0].set_xlim(0, xmax)
+        axes[0, 0].set_ylim(-ymax, ymax)
     if not a.separate_scales:
         fig.colorbar(mesh, ax=axes, shrink=0.8, pad=0.02, label=label)
     fig.suptitle(f"{'Real frequency' if freq else 'Growth rate'}, effective altitude {a.alt} km")
 
     tag = "" if tuple(a.fields) == DEFAULT_FIELDS else f"_{a.fields[0]:g}_{a.fields[1]:g}mVm"
+    tag += "_kxpos" if a.kx_positive else ""
     save = a.save or os.path.join(HERE, "plots", "fourpanel",
                                   f"four_panel_{a.alt}{tag}{'_freq' if freq else '_growth'}.png")
     os.makedirs(os.path.dirname(save), exist_ok=True)

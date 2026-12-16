@@ -30,6 +30,7 @@ The script makes **one figure per invocation** for a single altitude (`--alt`, d
 | `--points`, `--kmax` | `100`, `100` | Grid points per axis and $k$ range ($\pm$`kmax` m$^{-1}$) when solving. |
 | `--field {growth, frequency}` | `growth` | Plot $\mathrm{Im}(\omega)$ (growth) or $\mathrm{Re}(\omega)$ (frequency) of the dominant unstable mode. |
 | `--separate-scales` | off | Give each panel its own colour bar instead of one shared scale. |
+| `--kx-positive` | off | Show only $k_x \ge 0$ (the maps are symmetric, $\gamma(-\mathbf{k}) = \gamma(\mathbf{k})$) and crop both axes to the region where any panel grows. Adds `_kxpos` to the file name. |
 | `--save PATH` | `plots/fourpanel/four_panel_<alt>_growth.png`, or `plots/fourpanel/four_panel_<alt>_freq.png` for `--field frequency` | Output figure filename. |
 
 ---
@@ -50,4 +51,5 @@ python fourpanel.py --alt 105
 
 # Other field strengths: solve the missing grids and plot (100 km, 45 and 60 mV/m)
 python fourpanel.py --alt 100 --fields 45 60 --solve --points 150
+python fourpanel.py --alt 100 --fields 45 60 --kx-positive   # only k_x >= 0
 ```
