@@ -58,7 +58,7 @@ def load(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--alt", type=int, default=110, choices=[104, 110])
+    ap.add_argument("--alt", type=int, default=110, choices=[104, 105, 110])
     ap.add_argument("--field", choices=["growth", "frequency"], default="growth",
                     help="growth: Im(omega); frequency: Re(omega) of the dominant unstable mode")
     ap.add_argument("--separate-scales", action="store_true")

@@ -28,3 +28,4 @@ nav:
   - Scripts:
       - Variant Replotting (replot_variants): replot_variants.md
       - Four-Panel Comparison (fourpanel): fourpanel.md
+      - Grid CSV Generation (generate_grid_csv): generate_grid_csv.md

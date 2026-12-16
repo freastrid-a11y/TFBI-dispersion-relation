@@ -21,7 +21,7 @@ The script makes **one figure per invocation** for a single altitude (`--alt`, d
 
 | Flag | Default | Description |
 |---|---|---|
-| `--alt {104, 110}` | `110` | Altitude (km) whose saved grids to plot. |
+| `--alt {104, 105, 110}` | `110` | Altitude (km) whose saved grids to plot. `104` and `110` ship with the repo; `105` requires the grids to be generated first with [`generate_grid_csv.py`](generate_grid_csv.md) (run index 8). |
 | `--field {growth, frequency}` | `growth` | Plot $\mathrm{Im}(\omega)$ (growth) or $\mathrm{Re}(\omega)$ (frequency) of the dominant unstable mode. |
 | `--separate-scales` | off | Give each panel its own colour bar instead of one shared scale. |
 | `--save PATH` | `plots/fourpanel/four_panel_<alt>_growth.png`, or `plots/fourpanel/four_panel_<alt>_freq.png` for `--field frequency` | Output figure filename. |
@@ -34,4 +34,11 @@ The script makes **one figure per invocation** for a single altitude (`--alt`, d
 python fourpanel.py --alt 110
 python fourpanel.py --alt 104 --field frequency   # Re(omega) instead of growth
 python fourpanel.py --alt 110 --separate-scales   # one colour bar per panel
+
+# Altitude not already in data/: generate its four grids first (run 8 = 105 km)
+python generate_grid_csv.py --run 8 --equation dispersion_rel_reduced --out data/105_reduced.csv
+python generate_grid_csv.py --run 8 --equation dispersion_rel_reduced --e-scale 2 --out data/105_reduced_doubleE.csv
+python generate_grid_csv.py --run 8 --equation eq_72_kinetic --out data/105kinetic.csv
+python generate_grid_csv.py --run 8 --equation eq_72_kinetic --e-scale 2 --out data/105_doubleEkinetic.csv
+python fourpanel.py --alt 105
 ```

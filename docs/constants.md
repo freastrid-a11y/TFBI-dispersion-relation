@@ -48,11 +48,11 @@ This module defines every physical constant and derived parameter used by the so
 | `Theta_0` | `1.35e-2` | — | Mass-collision ratio constant |
 | `anisotropy_ratio` | `1` | — | Ion temperature anisotropy $T_x/T_y$ |
 
-### Altitude-indexed arrays (length 8, indexed by `run`)
+### Altitude-indexed arrays (length 9, indexed by `run`)
 
 | Name | Formula | Units | Description |
 |---|---|---|---|
-| `alt_eff` | `[135, 129, 122, 116, 110, 104, 97, 91]` | km | Effective altitudes |
+| `alt_eff` | `[135, 129, 122, 116, 110, 104, 97, 91, 105]` | km | Effective altitudes. `105` is appended at index 8 rather than inserted in sorted order, so it doesn't shift any of the other indices. |
 | `psi_h` | analytic fit | — | Collision profile $\psi(h)$ |
 | `kappa_i`, `kappa_e` | `Θ_0/√ψ`, `1/(Θ_0√ψ)` | — | Magnetization parameters |
 | `nu_i`, `nu_e` | `Ω/κ` | s⁻¹ | Collision frequencies |
@@ -63,9 +63,9 @@ This module defines every physical constant and derived parameter used by the so
 
 ### Run-index ↔ altitude map
 
-| `run` | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|---|
-| altitude (km) | 135 | 129 | 122 | 116 | 110 | 104 | 97 | 91 |
+| `run` | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| altitude (km) | 135 | 129 | 122 | 116 | 110 | 104 | 97 | 91 | 105 |
 
 ---
 

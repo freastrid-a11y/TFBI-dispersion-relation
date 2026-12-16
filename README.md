@@ -43,7 +43,7 @@ python main.py --equation eq_72_kinetic --method growth_contour --save 104_kinet
 | `--equation` | `dispersion_rel` | One of `dispersion_rel`, `dispersion_rel_ai0zero`, `dispersion_rel_reduced`, `eq_72_kinetic`, `eq_72_kinetic_ai0zero`, `eq_72_kinetic_ae0zero` |
 | `--method` | *(required)* | `growth_damping`, `growth_contour`, `growth_frequency_ratio`, `phase_velocity` |
 | `--save` | *(required)* | Output image path |
-| `--run` | `5` | Index into `alt_eff = [135, 129, 122, 116, 110, 104, 97, 91]` km (4 → 110 km, 5 → 104 km) |
+| `--run` | `5` | Index into `alt_eff = [135, 129, 122, 116, 110, 104, 97, 91, 105]` km (4 → 110 km, 5 → 104 km, 8 → 105 km) |
 | `--kx-min/--kx-max`, `--ky-min/--ky-max` | `±100` | Wavevector range (m⁻¹) |
 | `--points` | `100` | Grid points per axis |
 | `--positive-only` | off | Mask non-positive growth (`growth_contour` only) |
@@ -65,6 +65,16 @@ The doubled-field variants set the `E_SCALE` environment variable, which `consta
 
 `csvmethods.py` post-processes previously saved CSV grids in `data/`, for example growth-rate differences between $a_{i0} \neq 0$ and $a_{i0} = 0$.
 
+`fourpanel.py` and `csvmethods.py` only read grids already saved in `data/`; to add a grid for an altitude that isn't already there (e.g. 105 km, `--run 8`), solve and save it first with `generate_grid_csv.py`:
+
+```bash
+python generate_grid_csv.py --run 8 --equation dispersion_rel_reduced --out data/105_reduced.csv
+python generate_grid_csv.py --run 8 --equation dispersion_rel_reduced --e-scale 2 --out data/105_reduced_doubleE.csv
+python generate_grid_csv.py --run 8 --equation eq_72_kinetic --out data/105kinetic.csv
+python generate_grid_csv.py --run 8 --equation eq_72_kinetic --e-scale 2 --out data/105_doubleEkinetic.csv
+python fourpanel.py --alt 105
+```
+
 ## Repository layout
 
 | Path | Contents |
@@ -77,6 +87,7 @@ The doubled-field variants set the `E_SCALE` environment variable, which `consta
 | `methods.py` | Plotting methods used by `main.py` |
 | `main.py` | Command-line entry point |
 | `replot_variants.py`, `fourpanel.py`, `csvmethods.py` | Batch regeneration, comparison figures, CSV post-processing |
+| `generate_grid_csv.py` | Solve and save one equation's grid as a CSV, for altitudes not already in `data/` |
 | `claude_solution/` | Independent implementation of Eq. 72 (argument-principle root counting + Newton), used to cross-check the main solver (`solve.py`, `plot_indep.py`) |
 | `data/` | Previously saved solution grids (CSV), read by `fourpanel.py` and `csvmethods.py` |
 | `plots/`, `compare/` | Generated figures and comparison outputs |

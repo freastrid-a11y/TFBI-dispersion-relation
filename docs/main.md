@@ -44,7 +44,7 @@ Parses the command-line arguments below and calls `run`.
 | `--equation NAME` | `dispersion_rel` | Dispersion relation to solve — any key of `EQUATIONS` (see Overview). |
 | `--method {growth_contour, growth_damping, growth_frequency_ratio, phase_velocity}` | *(required)* | Plotting method. |
 | `--save PATH` | *(required)* | Output plot filename. |
-| `--run N` | `5` | Index into `alt_eff` (0 → 135 km … 7 → 91 km). |
+| `--run N` | `5` | Index into `alt_eff` (0 → 135 km … 7 → 91 km, 8 → 105 km). |
 | `--kx-min/--kx-max/--ky-min/--ky-max X` | ±100.0 | Wave-number bounds (m⁻¹). |
 | `--points N` | `100` | Grid resolution per axis. |
 | `--positive-only` | off | Mask non-positive growth rates (`growth_contour` only). |

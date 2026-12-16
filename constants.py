@@ -9,7 +9,7 @@ The electric field can be scaled with the E_SCALE environment variable
 ion heating, ...) is computed below from E_0, so it all scales together.
 
 Arrays hold one value per altitude in alt_eff; `run` picks the altitude
-(run 4 = 110 km, run 5 = 104 km).
+(run 4 = 110 km, run 5 = 104 km, run 8 = 105 km).
 """
 import os
 import numpy as np
@@ -41,7 +41,10 @@ omega_pi_squared = n_0*e**2/(eps_0*m_i)                 # Ion plasma frequency s
 lambda_D_sq = (eps_0 * T_e) / (n_0 * e**2)              # Debye length squared (m^2), uses the heated T_e
 
 # --- Altitude profile ---
-alt_eff = np.array([135, 129, 122, 116, 110, 104, 97, 91]) # Altitudes (km); `run` indexes this array
+alt_eff = np.array([135, 129, 122, 116, 110, 104, 97, 91, 105]) # Altitudes (km); `run` indexes this array
+# 105 km is appended at the end (index 8) rather than inserted in sorted
+# order, so it does not shift the indices (4 = 110 km, 5 = 104 km, ...)
+# used elsewhere (main.py, replot_variants.py).
 
 # psi(h): fitted collision profile. It sets how magnetized ions and electrons are.
 term1 = np.exp(-(alt_eff - 94.5) / 3.0) / (1.0 + np.exp((alt_eff - 120.0) / 15.0))
