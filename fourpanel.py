@@ -2,7 +2,12 @@
 Four-panel figure: old theory (top row) vs complete theory (bottom row),
 at two fields (left, right; E_0 and 2 E_0 by default), for one altitude.
 
-    old theory:      fluid electrons, ions without i k.a_i0 (dispersion_rel_reduced)
+    old theory:      fluid electrons, ions without i k.a_i0
+                     --old-electrons isothermal (default): isothermal fluid
+                       electrons, nu = <nu_en> (dispersion_rel_reduced)
+                     --old-electrons thermal: fluid electrons with an energy
+                       equation, nubar = 5 nu_0, nu ~ T_e, as in old_vs_new2.pdf
+                       (dispersion_rel_reduced_thermal)
     complete theory: kinetic ions + kinetic electrons, Eq. 72 (eq_72_kinetic)
 
 Plots the growth rate Im(omega), or the frequency Re(omega) with
@@ -13,6 +18,7 @@ Plots the growth rate Im(omega), or the frequency Re(omega) with
     python fourpanel.py --alt 110 --separate-scales   # one colour bar per panel
     python fourpanel.py --alt 100 --fields 50 100 --solve   # other fields; solve missing grids
     python fourpanel.py --alt 100 --fields 45 60 --kx-positive   # only k_x >= 0
+    python fourpanel.py --alt 100 --fields 45 60 --old-electrons thermal --solve
 
 Reads the previously saved grids in data/. For the default fields
 (105 and 210 mV/m):
@@ -22,6 +28,8 @@ Reads the previously saved grids in data/. For the default fields
     new, 2E  : data/<alt>_doubleEkinetic.csv
 For other fields (--fields E1 E2, in mV/m):
     data/<alt>_reduced_<E>mVm.csv and data/<alt>_kinetic_<E>mVm.csv
+With --old-electrons thermal the old-theory grids are always
+    data/<alt>_reduced_thermal_<E>mVm.csv
 --solve computes any of these grids that are missing (about 6 minutes each
 at --points 100) and saves them, so the figure can then be redrawn quickly.
 By default all four panels share one colour scale, so they can be compared directly.
@@ -44,7 +52,10 @@ PANELS = [  # (row, col, model, label, column: 0 = first field, 1 = second)
     (1, 0, "kinetic", "Complete theory", 0),
     (1, 1, "kinetic", "Complete theory", 1),
 ]
-EQUATION = {"reduced": "dispersion_rel_reduced", "kinetic": "eq_72_kinetic"}
+EQUATION = {"reduced": "dispersion_rel_reduced", "kinetic": "eq_72_kinetic",
+            "reduced_thermal": "dispersion_rel_reduced_thermal"}
+OLD_LABEL = {"reduced": "Old theory",
+             "reduced_thermal": r"Old theory (thermal e$^-$, $5\nu_0$)"}
 # CSV names for the default fields. These must match the files already in
 # data/; the older "<alt>_kinetic*.csv" files are stale copies.
 DEFAULT_SUFFIX = {("reduced", 0): "_reduced", ("reduced", 1): "_reduced_doubleE",
@@ -53,7 +64,7 @@ DEFAULT_SUFFIX = {("reduced", 0): "_reduced", ("reduced", 1): "_reduced_doubleE"
 
 def csv_path(alt, model, col, fields):
     """Grid CSV for one panel: the old names for 105/210 mV/m, else <alt>_<model>_<E>mVm.csv."""
-    if tuple(fields) == DEFAULT_FIELDS:
+    if tuple(fields) == DEFAULT_FIELDS and (model, col) in DEFAULT_SUFFIX:
         name = f"{alt}{DEFAULT_SUFFIX[(model, col)]}.csv"
     else:
         name = f"{alt}_{model}_{fields[col]:g}mVm.csv"
@@ -65,7 +76,14 @@ def panel_title(terms, field):
     return f"{terms}, $E$ = {field:g} mV/m"
 
 
-def solve_missing(alt, fields, points, kmax, force=False):
+def panels(old_model):
+    """PANELS with the old-theory rows using old_model ('reduced' or 'reduced_thermal')."""
+    return [(r, c, old_model if m == "reduced" else m,
+             OLD_LABEL[old_model] if m == "reduced" else label, col)
+            for r, c, m, label, col in PANELS]
+
+
+def solve_missing(alt, fields, points, kmax, force=False, old_model="reduced"):
     """Solve and save every panel's grid that is not in data/ yet.
 
     Each grid runs in a new Python process with E_SCALE = field / 105, so
@@ -73,7 +91,7 @@ def solve_missing(alt, fields, points, kmax, force=False):
     """
     import subprocess
     import sys
-    for _, _, model, _, col in PANELS:
+    for _, _, model, _, col in panels(old_model):
         path = csv_path(alt, model, col, fields)
         if os.path.exists(path) and not force:
             continue
@@ -129,6 +147,9 @@ def main():
     ap.add_argument("--field", choices=["growth", "frequency"], default="growth",
                     help="growth: Im(omega); frequency: Re(omega) of the dominant unstable mode")
     ap.add_argument("--separate-scales", action="store_true")
+    ap.add_argument("--old-electrons", choices=["isothermal", "thermal"], default="isothermal",
+                    help="old-theory electrons: isothermal fluid with nu = <nu_en> (default), "
+                         "or thermal fluid with nubar = 5 nu_0 and an energy equation (old_vs_new2.pdf)")
     ap.add_argument("--kx-positive", action="store_true",
                     help="show only k_x >= 0 (gamma(-k) = gamma(k)), with the axes "
                          "cropped to the region where any panel grows")
@@ -141,10 +162,12 @@ def main():
     if a.solve_worker:
         solve_worker(a.solve_worker, a.alt, a.points, a.kmax, a.out)
         return
+    old_model = "reduced_thermal" if a.old_electrons == "thermal" else "reduced"
+    layout = panels(old_model)
     if a.solve:
-        solve_missing(a.alt, a.fields, a.points, a.kmax, force=a.force)
+        solve_missing(a.alt, a.fields, a.points, a.kmax, force=a.force, old_model=old_model)
 
-    data = {(m, c): load(csv_path(a.alt, m, c, a.fields)) for _, _, m, _, c in PANELS}
+    data = {(m, c): load(csv_path(a.alt, m, c, a.fields)) for _, _, m, _, c in layout}
 
     if a.kx_positive:
         # The maps are symmetric, gamma(-k) = gamma(k), so the k_x >= 0 half
@@ -181,7 +204,7 @@ def main():
         figsize = (10.5, 1.6 + 2 * 4.0 * (2 * ymax) / xmax)
     fig, axes = plt.subplots(2, 2, figsize=figsize, sharex=True, sharey=True, constrained_layout=True)
     mesh = None
-    for r, c, m, terms, col in PANELS:
+    for r, c, m, terms, col in layout:
         s = (m, col)
         kx, ky = data[s][0], data[s][1]
         z = data[s][idx]
@@ -205,6 +228,7 @@ def main():
     fig.suptitle(f"{'Real frequency' if freq else 'Growth rate'}, effective altitude {a.alt} km")
 
     tag = "" if tuple(a.fields) == DEFAULT_FIELDS else f"_{a.fields[0]:g}_{a.fields[1]:g}mVm"
+    tag += "_thermal" if a.old_electrons == "thermal" else ""
     tag += "_kxpos" if a.kx_positive else ""
     save = a.save or os.path.join(HERE, "plots", "fourpanel",
                                   f"four_panel_{a.alt}{tag}{'_freq' if freq else '_growth'}.png")

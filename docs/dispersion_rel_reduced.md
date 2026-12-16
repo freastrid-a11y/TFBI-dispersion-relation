@@ -34,6 +34,17 @@ Evaluate the scaled reduced dispersion residual $k^2\lambda_D^2\,(1 + \chi_e + \
 
 The interface matches `dispersion_rel`, so [`root.find_roots`](root.md) and [`main.run`](main.md) work unchanged. It is registered in `main.EQUATIONS` as `dispersion_rel_reduced`.
 
+### `dispersion_rel_reduced_thermal(omega, k_x, k_y, run)`
+
+The same old-theory ions, but with the **thermal fluid electrons** used as the "old theory" in the supervisor's comparison (`old_vs_new2.pdf`, Sec. 1.3, Eqs. 3–6; Evans; Dimant & Sudan 1997) instead of the isothermal ones:
+
+- inertia-less continuity and momentum equations **plus an energy equation**, with frictional heating $\tfrac{4}{3}\bar\nu_{en}(m_e/T_e)\,\mathbf{u}_0\cdot\mathbf{u}_1$ and inelastic cooling $\delta_{en}\bar\nu_{en}\vartheta$;
+- collision rate $\bar\nu_{en} = 5\nu_0 = \tfrac{5}{3}\langle\nu_{en}\rangle$, which matches the kinetic Pedersen mobility for $\nu_{en}\propto V^2$ (the isothermal version uses $\langle\nu_{en}\rangle = 3\nu_0$);
+- $\nu_{en} \propto T_e^\beta$ with $\beta = 1$, the Dimant & Sudan (1997) thermal term;
+- the background electron drift $\mathbf{u}_0$ (E×B plus Pedersen) uses $\bar\kappa_e = \Omega_e/\bar\nu_{en}$.
+
+The four linearised equations for $(\eta, \vartheta, u_{1x}, u_{1y})$ are solved as a 4×4 linear system in `thermal_electron_term`, which returns $k^2\lambda_D^2\chi_e$. With $\bar\nu_{en} = \langle\nu_{en}\rangle$, $\beta = 0$ and no energy exchange it reduces to the isothermal electrons of `dispersion_rel_reduced` (checked numerically). At 100 km it reproduces the supervisor's old-theory peaks: 750 vs 753 s⁻¹ at 45 mV/m and 2890 vs 2898 s⁻¹ at 60 mV/m. Registered in `main.EQUATIONS` as `dispersion_rel_reduced_thermal`; in [`fourpanel.py`](fourpanel.md) it is selected with `--old-electrons thermal`.
+
 ---
 
 ## Usage Examples

@@ -12,7 +12,7 @@ import numpy as np
 
 from constants import alt_eff
 from dispersion_rel import dispersion_rel, dispersion_rel_ai0zero
-from dispersion_rel_reduced import dispersion_rel_reduced
+from dispersion_rel_reduced import dispersion_rel_reduced, dispersion_rel_reduced_thermal
 from electron_kinetic import eq_72_kinetic, eq_72_kinetic_ae0zero, eq_72_kinetic_ai0zero
 from root import solve_grid
 from methods import METHODS
@@ -24,6 +24,8 @@ EQUATIONS = {
     "dispersion_rel_ai0zero": dispersion_rel_ai0zero,
     # "Old terms": fluid electrons + ions without the i k.a_i0 terms
     "dispersion_rel_reduced": dispersion_rel_reduced,
+    # Old theory with the supervisor's thermal fluid electrons (5 nu_0, energy equation)
+    "dispersion_rel_reduced_thermal": dispersion_rel_reduced_thermal,
     # "New terms": kinetic ions + kinetic electrons (Eq. 72)
     "eq_72_kinetic": eq_72_kinetic,
     "eq_72_kinetic_ae0zero": eq_72_kinetic_ae0zero,   

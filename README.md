@@ -40,7 +40,7 @@ python main.py --equation eq_72_kinetic --method growth_contour --save 104_kinet
 
 | Flag | Default | Description |
 |---|---|---|
-| `--equation` | `dispersion_rel` | One of `dispersion_rel`, `dispersion_rel_ai0zero`, `dispersion_rel_reduced`, `eq_72_kinetic`, `eq_72_kinetic_ai0zero`, `eq_72_kinetic_ae0zero` |
+| `--equation` | `dispersion_rel` | One of `dispersion_rel`, `dispersion_rel_ai0zero`, `dispersion_rel_reduced`, `dispersion_rel_reduced_thermal`, `eq_72_kinetic`, `eq_72_kinetic_ai0zero`, `eq_72_kinetic_ae0zero` |
 | `--method` | *(required)* | `growth_damping`, `growth_contour`, `growth_frequency_ratio`, `phase_velocity` |
 | `--save` | *(required)* | Output image path |
 | `--run` | `5` | Index into `alt_eff = [135, 129, 122, 116, 110, 104, 97, 91, 105]` km (4 → 110 km, 5 → 104 km, 8 → 105 km) |
@@ -81,7 +81,7 @@ python fourpanel.py --alt 105
 |---|---|
 | `constants.py` | Physical constants, background fields, altitude-dependent collision profile ($\psi(h)$, $\kappa_{i,e}$, $\nu_{i,e}$) |
 | `dispersion_rel.py` | Fluid-electron / kinetic-ion dispersion relation |
-| `dispersion_rel_reduced.py` | Reduced form with the $i\,\mathbf{k}\cdot\mathbf{a}_{i0}$ terms dropped |
+| `dispersion_rel_reduced.py` | Old theory: ions with the $i\,\mathbf{k}\cdot\mathbf{a}_{i0}$ terms dropped, with isothermal fluid electrons (`dispersion_rel_reduced`) or thermal fluid electrons, $5\nu_0$ (`dispersion_rel_reduced_thermal`) |
 | `electron_kinetic.py` | Kinetic electron and ion terms and the full kinetic relation (Eq. 72) |
 | `root.py` | Modified plasma dispersion function $\tilde Z$, multistart Newton root finder with neighbor passing, grid sweep |
 | `methods.py` | Plotting methods used by `main.py` |

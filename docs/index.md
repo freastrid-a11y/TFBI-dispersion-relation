@@ -14,7 +14,7 @@ python main.py --method growth_damping --save output.png --run 5
 | Module | Role |
 |---|---|
 | [dispersion_rel](dispersion_rel.md) | The TFBI dispersion relation with fluid electrons (manuscript Eq. 73) — the core math. |
-| [dispersion_rel_reduced](dispersion_rel_reduced.md) | Reduced variant: same fluid electrons, ion term with the $i\,\mathbf{k}\cdot\mathbf{a}_{i0}$ terms dropped. |
+| [dispersion_rel_reduced](dispersion_rel_reduced.md) | Old theory: ion term with the $i\,\mathbf{k}\cdot\mathbf{a}_{i0}$ terms dropped, with isothermal or thermal ($5\nu_0$) fluid electrons. |
 | [electron_kinetic](electron_kinetic.md) | Fully kinetic electron contribution and the full kinetic dispersion relation (Eqs. 67, 70, 72, 75). |
 | [root](root.md) | Modified plasma dispersion function, multistart root finder, grid sweep. |
 | [constants](constants.md) | Physical constants and altitude-dependent parameter arrays. |
