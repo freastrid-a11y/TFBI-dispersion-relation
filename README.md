@@ -59,6 +59,10 @@ python replot_variants.py --points 20                      # coarse grid for a q
 # Four-panel comparison: reduced (old) vs kinetic Eq. 72 (new), at E_0 and 2E_0
 python fourpanel.py --alt 110
 python fourpanel.py --alt 104 --separate-scales
+
+# Paper-style figure (complete vs old theory with 5 nu_0, k_x >= 0, log colour scale);
+# needs the coarse grids from fourpanel.py --fields E1 E2 --old-electrons thermal --solve
+python paper_figure.py --alt 100 --fields 45 60 --solve
 ```
 
 The doubled-field variants set the `E_SCALE` environment variable, which `constants.py` reads, so every derived quantity ($T_e$, $\lambda_D$, drifts, $a_{i0}$, …) is rescaled consistently.
@@ -86,7 +90,7 @@ python fourpanel.py --alt 105
 | `root.py` | Modified plasma dispersion function $\tilde Z$, multistart Newton root finder with neighbor passing, grid sweep |
 | `methods.py` | Plotting methods used by `main.py` |
 | `main.py` | Command-line entry point |
-| `replot_variants.py`, `fourpanel.py`, `csvmethods.py` | Batch regeneration, comparison figures, CSV post-processing |
+| `replot_variants.py`, `fourpanel.py`, `paper_figure.py`, `csvmethods.py` | Batch regeneration, comparison figures, CSV post-processing |
 | `generate_grid_csv.py` | Solve and save one equation's grid as a CSV, for altitudes not already in `data/` |
 | `claude_solution/` | Independent implementation of Eq. 72 (argument-principle root counting + Newton), used to cross-check the main solver (`solve.py`, `plot_indep.py`) |
 | `data/` | Previously saved solution grids (CSV), read by `fourpanel.py` and `csvmethods.py` |
