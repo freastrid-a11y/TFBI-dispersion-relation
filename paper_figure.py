@@ -14,9 +14,9 @@ data/ (fourpanel.py --solve) with a margin, and solved again on a finer grid
 (--dk, default: window size / 150). The fine grids are saved in data/paper/.
 
 Figure features:
-  - logarithmic colour scale (3 s^-1 up to a round number above the largest
-    peak), common to all panels; growing waves below 3 s^-1 get the lightest
-    colour, damped waves are grey
+  - viridis colour map (as in fourpanel.py) on a logarithmic scale from 3 s^-1
+    up to a round number above the largest peak, common to all panels; growing
+    waves below 3 s^-1 get the darkest colour, damped waves are grey
   - black line: gamma = 0 of the panel; red dashed: gamma = 0 of the other
     theory at the same field
   - white cross at the maximum, with gamma_max, |k| and the angle theta of k
@@ -124,12 +124,12 @@ def plot(alt, fields, save):
     gmax = max(np.nanmax(g) for _, data in rows for (_, _, g) in data.values())
     top = nice_top(gmax)
     # 30 log-spaced colour bands from GMIN to top, plus one band 0 < gamma < GMIN
-    # in the lightest colour. Filling from gamma = 0 makes the colour reach the
+    # in the darkest colour. Filling from gamma = 0 makes the colour reach the
     # black gamma = 0 line exactly; damped areas stay unfilled (grey background).
     n_bands = 30
-    blues = plt.get_cmap("Blues")
-    band_colors = [blues(0.08 + 0.92 * (i + 0.5) / n_bands) for i in range(n_bands)]
-    under = blues(0.02)
+    cmap = plt.get_cmap("viridis")      # same colour map as fourpanel.py
+    band_colors = [cmap(0.04 + 0.96 * (i + 0.5) / n_bands) for i in range(n_bands)]
+    under = cmap(0.0)
     levels = np.concatenate([[0.0], np.geomspace(GMIN, top, n_bands + 1)])
     fill_cmap = ListedColormap([under] + band_colors)
     norm = BoundaryNorm(levels, fill_cmap.N)
