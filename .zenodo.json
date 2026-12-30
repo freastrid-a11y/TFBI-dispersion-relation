@@ -1,0 +1,17 @@
+{
+  "upload_type": "software",
+  "title": "TFBI-dispersion-relation: Solver for the Kinetic Thermal Farley-Buneman Dispersion Relation",
+  "creators": [
+    {"name": "Gregersen, Freja", "affiliation": "Boston University"}
+  ],
+  "contributors": [
+    {"name": "Oppenheim, Meers M.", "affiliation": "Boston University", "type": "Supervisor"},
+    {"name": "Dimant, Yakov S.", "affiliation": "Boston University", "type": "Researcher"}
+  ],
+  "description": "<p>Python solver for the linear dispersion relation of the thermal Farley-Buneman instability (TFBI) in the E-region ionosphere, from the fully kinetic theory of Dimant et al. (kinetic ions with the driving electric field, kinetic electrons). It finds the complex roots omega(k) over a 2-D (k_x, k_y) grid at a chosen altitude and compares them with the earlier theory (ions without k.a_i0, thermal fluid electrons with collision rate 5 nu_0). The archive includes the solution grids (data/paper/) and the script (paper_figure.py) that produce Figure 2 of Dimant et al., submitted to JGR Space Physics, and an independent cross-check solver (claude_solution/).</p>",
+  "license": "MIT",
+  "keywords": ["Farley-Buneman instability", "thermal instability", "E-region ionosphere", "kinetic theory", "dispersion relation"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/freastrid-a11y/TFBI-dispersion-relation", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}

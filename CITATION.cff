@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "TFBI-dispersion-relation: Solver for the Kinetic Thermal Farley-Buneman Dispersion Relation"
+version: "1.0.0"
+date-released: "2026-12-31"
+license: MIT
+repository-code: "https://github.com/freastrid-a11y/TFBI-dispersion-relation"
+authors:
+  - family-names: Gregersen
+    given-names: Freja
+    affiliation: "Boston University"
+keywords:
+  - Farley-Buneman instability
+  - thermal instability
+  - E-region ionosphere
+  - kinetic theory
+  - dispersion relation
